@@ -1,0 +1,12 @@
+taxi_project:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: postgres
+      port: 5432
+      user: postgres
+      password: {{ env_var('DBT_POSTGRES_PASSWORD') }}
+      dbname: nyc_taxi_db
+      schema: public
+      threads: 4

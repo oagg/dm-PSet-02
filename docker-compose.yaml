@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_schemas.sql:/docker-entrypoint-initdb.d/init_schemas.sql
+
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  mage:
+    build: .
+    env_file:
+      - .env
+    environment:
+      - MAGE_DATABASE_CONNECTION_URL=postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      - DBT_PROFILES_DIR=/home/src/.dbt
+    volumes:
+      - mage_data:/home/src
+      - ./mage_project:/home/src/${MAGE_PROJECT_NAME}
+      - ./dbt_project:/home/src/dbt_project
+      - ./.dbt:/home/src/.dbt
+    ports:
+      - "${MAGE_PORT}:6789"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: mage start ${MAGE_PROJECT_NAME}
+   
+
+volumes:
+  postgres_data:
+  mage_data:
