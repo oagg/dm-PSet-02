@@ -1,0 +1,15 @@
+version: 2
+sources:
+  - name: bronze
+    schema: bronze
+    tables:
+      - name: trips
+models:
+  - name: silver_trips
+    columns:
+      - name: trip_key
+        tests: [unique, not_null]
+      - name: pickup_ts
+        tests: [not_null]
+      - name: total_amount
+        tests: [not_null]

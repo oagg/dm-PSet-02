@@ -1,17 +1,10 @@
-FROM mageai/mageai:latest
-
+FROM mageai/mageai:0.9.76
 USER root
-
-ENV PYTHONUNBUFFERED=1
-ENV PIP_NO_CACHE_DIR=1
-
-# Runtime deps for Mage loaders + dbt adapter for Postgres.
-RUN pip install --no-cache-dir \
-    dbt-core==1.8.8 \
-    dbt-postgres==1.8.2 \
-    psycopg2-binary==2.9.9 \
-    pandas==2.2.3 \
-    pyarrow==18.1.0 \
-    requests==2.32.3
-
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PYTHONPATH=/home/src
+COPY requirements.lock.txt /tmp/requirements.lock.txt
+# Isolate dbt/pandas/SQLAlchemy from Mage's own dependency versions.
+RUN python -m venv /opt/pipeline \
+    && /opt/pipeline/bin/pip install --no-cache-dir -r /tmp/requirements.lock.txt \
+    && /opt/pipeline/bin/python -m ipykernel install --prefix=/opt/pipeline --name=pipeline
+ENV PATH=/opt/pipeline/bin:$PATH PIPELINE_PYTHON=/opt/pipeline/bin/python
 WORKDIR /home/src

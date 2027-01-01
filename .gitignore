@@ -1,56 +1,25 @@
-# Environment variables
 .env
-
-# Python
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
+.env.*
+!.env.example
 .venv/
-env/
-
-# Mage
-.mage_data/
-.mage/
-
-# dbt
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+__MACOSX/
+*.zip
+*.parquet
+*.parquete
+*.log
 dbt_packages/
 target/
 logs/
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Docker
-*.log
-
-# OS
-.DS_Store# Environment variables
-.env
-
-# Python
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.venv/
-env/
-
-# Mage
-.mage_data/
-.mage/
-
-# dbt
-dbt_packages/
-target/
-logs/
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Docker
-*.log
-
-# OS
-.DS_Storemage_project/.file_versions/
+mage_project/.file_versions/
 mage_project/.ssh_tunnel/
+mage_project/.variables/
+mage_project/.logs/
+mage_project/mage_data/
+mage_project/mage-ai.db*
+.test-output/

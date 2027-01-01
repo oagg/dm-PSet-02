@@ -1,0 +1,98 @@
+blocks:
+- all_upstream_blocks_executed: false
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - build_silver
+  executor_config: null
+  executor_type: local_python
+  has_callback: null
+  language: python
+  name: ingest_trips
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: data_loader
+  upstream_blocks: []
+  uuid: ingest_trips
+- all_upstream_blocks_executed: false
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - build_gold
+  executor_config: null
+  executor_type: local_python
+  has_callback: null
+  language: python
+  name: build_silver
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: transformer
+  upstream_blocks:
+  - ingest_trips
+  uuid: build_silver
+- all_upstream_blocks_executed: false
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - check_quality
+  executor_config: null
+  executor_type: local_python
+  has_callback: null
+  language: python
+  name: build_gold
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: transformer
+  upstream_blocks:
+  - build_silver
+  uuid: build_gold
+- all_upstream_blocks_executed: false
+  color: null
+  configuration: {}
+  downstream_blocks: []
+  executor_config: null
+  executor_type: local_python
+  has_callback: null
+  language: python
+  name: check_quality
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: data_exporter
+  upstream_blocks:
+  - build_gold
+  uuid: check_quality
+cache_block_output_in_memory: false
+callbacks: []
+concurrency_config:
+  block_run_limit: 1
+  pipeline_run_limit: 1
+conditionals: []
+created_at: null
+data_integration: null
+description: null
+executor_config: {}
+executor_count: 1
+executor_type: null
+extensions: {}
+name: NYC TLC Bronze Silver Gold
+notification_config: {}
+remote_variables_dir: null
+retry_config: {}
+run_pipeline_in_one_process: false
+settings:
+  triggers: null
+spark_config: {}
+tags: []
+type: python
+uuid: nyc_tlc
+variables:
+  end_month: 2024-01
+  rolling_month: false
+  services: yellow,green
+  start_month: 2024-01
+variables_dir: /home/src/mage_data/nyc_taxi_pipeline
+widgets: []

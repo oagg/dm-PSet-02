@@ -1,0 +1,42 @@
+name: Validate pipeline
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure disposable stack
+        run: cp .env.example .env
+      - name: Build and start
+        run: docker compose up -d --build
+      - name: Check dependencies
+        run: docker compose exec -T mage python -m pip check
+      - name: Test ingestion, rollback, partitions and dbt quality
+        run: docker compose exec -T -e TEST_DATABASE=true mage python -m pytest -q
+      - name: Execute the actual Mage DAG on fixtures
+        run: |
+          docker compose exec -T mage python -m tests.fixtures /tmp/tlc-fixtures
+          docker compose exec -T -e TLC_FIXTURE_DIR=/tmp/tlc-fixtures mage /usr/local/bin/python scripts/run_mage.py
+      - name: Check idempotent inactive schedule registration
+        run: |
+          docker compose exec -T mage /usr/local/bin/python scripts/configure_schedule.py
+          docker compose exec -T mage /usr/local/bin/python scripts/configure_schedule.py
+      - name: Execute all twenty analyses on synthetic test data
+        run: docker compose exec -T mage python scripts/execute_notebook.py --synthetic --output reports/synthetic-smoke.ipynb
+      - name: Upload validation outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-validation
+          path: |
+            reports/synthetic-smoke.ipynb
+            dbt_project/taxi_project/target/run_results.json
+      - name: Service logs
+        if: failure()
+        run: docker compose logs --tail=100
+      - name: Stop disposable stack
+        if: always()
+        run: docker compose down -v

@@ -1,0 +1,9 @@
+.git
+.env
+.venv
+*.zip
+**/__pycache__
+**/target
+**/logs
+Evidencias
+reports
