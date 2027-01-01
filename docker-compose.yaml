@@ -1,43 +1,43 @@
 services:
   postgres:
-    image: postgres:13
+    image: postgres:17.7
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-nyc_taxi_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./scripts/init_schemas.sql:/docker-entrypoint-initdb.d/init_schemas.sql
-
+      - ./sql/init_schemas.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
     ports:
-      - "5434:5432"
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5434}:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 15s
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
       timeout: 5s
-      retries: 3
-      start_period: 5s
-
+      retries: 20
   mage:
     build: .
-    env_file:
-      - .env
+    env_file: .env
     environment:
-      - MAGE_DATABASE_CONNECTION_URL=postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      - DBT_PROFILES_DIR=/home/src/.dbt
+      PYTHONPATH: /home/src
+      TZ: UTC
     volumes:
-      - mage_data:/home/src
-      - ./mage_project:/home/src/${MAGE_PROJECT_NAME}
+      - ./mage_project:/home/src/${MAGE_PROJECT_NAME:-nyc_taxi_pipeline}
+      - ./pipeline:/home/src/pipeline:ro
       - ./dbt_project:/home/src/dbt_project
-      - ./.dbt:/home/src/.dbt
+      - ./.dbt:/home/src/.dbt:ro
+      - ./sql:/home/src/sql:ro
+      - ./scripts:/home/src/scripts:ro
+      - ./tests:/home/src/tests:ro
+      - ./data_analysis.ipynb:/home/src/data_analysis.ipynb:ro
+      - ./reports:/home/src/reports
+      - mage_state:/home/src/mage_data
     ports:
-      - "${MAGE_PORT}:6789"
+      - "127.0.0.1:${MAGE_PORT:-6789}:6789"
     depends_on:
       postgres:
         condition: service_healthy
-    command: mage start ${MAGE_PROJECT_NAME}
-   
-
+    command: [sh, -c, 'mage start "$${MAGE_PROJECT_NAME}"']
 volumes:
   postgres_data:
-  mage_data:
+  mage_state:

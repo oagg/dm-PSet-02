@@ -1,0 +1,49 @@
+ source_month | service_type | status | row_count
+--------------+--------------+--------+-----------
+ 2024-01      | yellow       | loaded |   2964624
+ 2024-01      | green        | loaded |     56551
+(2 rows)
+
+ gold_trips | distinct_trip_keys |    min     |    max
+------------+--------------------+------------+------------
+    2983346 |            2983346 | 2024-01-01 | 2024-01-31
+(1 row)
+
+ schema_name |    table_name    |    partition_key
+-------------+------------------+---------------------
+ gold        | dim_payment_type | LIST (payment_type)
+ gold        | dim_service_type | LIST (service_type)
+ gold        | dim_zone         | HASH (zone_key)
+ gold        | fct_trips        | RANGE (pickup_date)
+(4 rows)
+
+                                                                           QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=89370.64..89370.65 rows=1 width=8) (actual time=103.417..105.109 rows=1 loops=1)
+   Buffers: shared hit=15761 read=50857
+   ->  Gather  (cost=89370.43..89370.64 rows=2 width=8) (actual time=103.346..105.105 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=15761 read=50857
+         ->  Partial Aggregate  (cost=88370.43..88370.44 rows=1 width=8) (actual time=101.675..101.676 rows=1 loops=3)
+               Buffers: shared hit=15761 read=50857
+               ->  Parallel Seq Scan on fct_trips_2024_01 fct_trips  (cost=0.00..85262.94 rows=1242996 width=0) (actual time=0.031..73.156 rows=994449 loops=3)
+                     Filter: ((pickup_date >= '2024-01-01'::date) AND (pickup_date < '2024-02-01'::date))
+                     Buffers: shared hit=15761 read=50857
+ Planning:
+   Buffers: shared hit=87
+ Planning Time: 0.255 ms
+ Execution Time: 105.137 ms
+(15 rows)
+
+                                                  QUERY PLAN
+---------------------------------------------------------------------------------------------------------------
+ Seq Scan on dim_zone_p3 dim_zone  (cost=0.00..1.61 rows=1 width=41) (actual time=0.006..0.007 rows=1 loops=1)
+   Filter: (zone_key = 132)
+   Rows Removed by Filter: 48
+   Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=47
+ Planning Time: 0.158 ms
+ Execution Time: 0.012 ms
+(8 rows)
